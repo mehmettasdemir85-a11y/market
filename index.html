@@ -72,8 +72,8 @@ button.ist:hover, button.ist[aria-pressed="true"] { background: rgba(225,29,72,.
 .kapat-liste { display: flex; align-items: center; justify-content: center; gap: 10px; border: none; background: #dc2626; color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 6px 18px rgba(220,38,38,.4); }
 .kapat-liste:hover { background: #b91c1c; }
 .kapat-liste i { font-style: normal; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: #dc2626; font-size: 15px; }
-#enBuyukKapat { width: 100%; margin: 14px 0 2px; padding: 13px 18px; border-radius: 14px; }
-#enBuyukYuzen { position: fixed; left: 16px; bottom: 22px; z-index: 30; padding: 11px 18px 11px 12px; border-radius: 999px; }
+#enBuyukKapat { margin-left: auto; flex: none; padding: 10px 18px 10px 10px; border-radius: 999px; }
+#enBuyukYuzen { position: fixed; right: 16px; top: 12px; z-index: 30; padding: 10px 18px 10px 10px; border-radius: 999px; }
 #enBuyukYuzen[hidden] { display: none; }
 .ist b { display: block; font-size: 24px; letter-spacing: -.02em; }
 .ist span { color: #aeb6c4; font-size: 12.5px; }
@@ -502,7 +502,7 @@ footer { text-align: center; color: var(--soluk); font-size: 12px; line-height: 
 <p>Bu sitenin tasarımı, yazılımı, logosu ve özgün metinleri 5846 sayılı Fikir ve Sanat Eserleri Kanunu kapsamındadır. Sahibinin yazılı izni olmadan kısmen ya da tamamen kopyalanamaz, çoğaltılamaz, başka bir sitede yayımlanamaz ve ticari amaçla kullanılamaz.</p>
 <p>Ürün adları, görselleri, markalar ve market logoları kendi sahiplerine aittir; üçüncü taraf verileri kendi lisanslarına tabidir. Bu site, listelenen marketlerin resmî sitesi değildir. Fiyatlar bilgi amaçlıdır, hatalı ya da eski olabilir; geçerli olan marketteki fiyattır.</p></div></footer>
 <button class="yukari" id="yukari" type="button" aria-label="Yukarı çık">↑</button>
-<button class="kapat-liste" id="enBuyukYuzen" type="button" hidden><i aria-hidden="true">✕</i>Listeden çık</button>
+<button class="kapat-liste" id="enBuyukYuzen" type="button" aria-label="İndirim listesinden çık" hidden><i aria-hidden="true">✕</i>Çık</button>
 <button class="liste-yuzen" id="listeYuzen" type="button" hidden>🛒 Listem<span class="rozet-sayi" id="listeSayi2"></span></button>
 
 <div class="ortu" id="ortu"></div>
@@ -1067,15 +1067,16 @@ footer { text-align: center; color: var(--soluk); font-size: 12px; line-height: 
     liste.sort(function (a, b) { return b.oran - a.oran || b._kazanc - a._kazanc || a.fiyat - b.fiyat; });
     var sinir = durum.acik.enbuyuk || SAYFA_BASINA;
     return '<section class="market" id="m-enbuyuk"><div class="market-bas"><div class="market-rozet" style="background:#dc2626">%</div>' +
-      '<div><h2>En büyük indirimler</h2><div class="ozet">' + liste.length.toLocaleString('tr-TR') + ' ürün · yüksekten düşüğe</div></div></div>' +
-      '<button class="kapat-liste" id="enBuyukKapat" type="button"><i aria-hidden="true">✕</i>İndirim listesinden çık</button>' +
+      '<div><h2>En büyük indirimler</h2><div class="ozet">' + liste.length.toLocaleString('tr-TR') + ' ürün · yüksekten düşüğe</div></div>' +
+      '<button class="kapat-liste" id="enBuyukKapat" type="button" aria-label="İndirim listesinden çık"><i aria-hidden="true">✕</i>Çık</button></div>' +
       '<div class="izgara" style="margin-top:16px">' + liste.slice(0, sinir).map(function (u) { return kart(u, KAYIT[u._id].m, true); }).join('') + '</div>' +
       (liste.length > sinir ? '<button class="daha" type="button" data-anahtar="enbuyuk">' + (liste.length - sinir).toLocaleString('tr-TR') + ' ürün daha göster</button>' : '') + '</section>';
   }
-  // listede aşağı inilince çıkış düğmesi ekranın altında kalır
+  // listede aşağı inilince çıkış düğmesi ekranın üstünde kalır
   function yuzenCikis() {
-    var k = $('enBuyukKapat');
-    $('enBuyukYuzen').hidden = !k || k.getBoundingClientRect().bottom > Math.max(0, $('panel').getBoundingClientRect().bottom);  // telefonda panel de kayar
+    var k = $('enBuyukKapat'), alt = Math.max(0, $('panel').getBoundingClientRect().bottom);  // telefonda panel de kayar
+    $('enBuyukYuzen').hidden = !k || k.getBoundingClientRect().top >= alt;
+    $('enBuyukYuzen').style.top = alt + 12 + 'px';  // sağ üstte, yapışkan panelin hemen altında
   }
   function indDugme() {
     $('yalnizInd').setAttribute('aria-pressed', durum.yalnizInd);
